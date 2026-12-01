@@ -16,6 +16,7 @@
 * A `linkToken` passed to `triggerEvent` replaces the remembered token; no token is sent when none is remembered or it has expired
 * Needs the matching SoftLink backend (`/api/sdk/config`); without it nothing is remembered and events behave as before
 * `SoftLink.triggerEvent()` now sends a `trigger_type` with every event: `inorganic` (token passed by the app), `indirect-inorganic` (token added by the SDK from storage) or `organic` (no token)
+* `resolveToken` now sends the app API key (`X-API-Key`) so SoftLink can check that the link belongs to the app
 
 ## 0.0.13
 * Added the platform info to enhance the analytics of an event

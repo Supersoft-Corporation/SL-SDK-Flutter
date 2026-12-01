@@ -44,7 +44,9 @@ class SoftLinkClient {
       final uri = Uri.parse(
         '$baseUrl/api/links/token/$token',
       ).replace(queryParameters: queryParams);
-      final response = await http.get(uri).timeout(const Duration(seconds: 10));
+      final response = await http
+          .get(uri, headers: {'X-API-Key': apiKey})
+          .timeout(const Duration(seconds: 10));
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         if (data['found'] == true) return SoftLinkDeepLink.fromJson(data);
