@@ -31,14 +31,12 @@ class SoftLinkLinkToken {
 
   /// Waits for the setting only when it has never been fetched on this device.
   static Future<int> _hours() async {
-    var hours = SoftLinkStorage.getLinkTokenHours();
-    if (hours == null && _pendingConfig != null) {
+    if (_pendingConfig != null) {
       try {
         await _pendingConfig!.timeout(const Duration(seconds: 3));
       } catch (_) {}
-      hours = SoftLinkStorage.getLinkTokenHours();
     }
-    return hours ?? 0;
+    return SoftLinkStorage.getLinkTokenHours() ?? 0;
   }
 
   /// Saves [token] and restarts the timer. Does nothing when no duration is set.
