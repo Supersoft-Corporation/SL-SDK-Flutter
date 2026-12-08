@@ -6,7 +6,7 @@ import 'package:softlink_flutter/src/device_info.dart';
 import 'package:softlink_flutter/src/models.dart';
 import 'package:softlink_flutter/src/native_bridge.dart';
 import 'softlink_client.dart';
-import 'storage.dart';
+import 'link_token_store.dart';
 
 class SoftLinkDeepLinkHandler {
   final SoftLinkClient _client;
@@ -37,29 +37,10 @@ class SoftLinkDeepLinkHandler {
         debugPrint('SoftLink: stream ignored (same as initial)');
         return;
       }
-      SoftLinkStorage.setLastUri(uri.pathSegments.last);
       _handleUri(uri);
     });
 
     if (initialUri != null) {
-      final token = initialUri.pathSegments.isNotEmpty
-          ? initialUri.pathSegments.last
-          : '';
-      final lastUri = SoftLinkStorage.getLastUri();
-
-      // Skip stale or already-handled URIs
-      if (lastUri != null && lastUri != token) {
-        _initialUriHandled = true;
-        await _checkDeferred();
-        return;
-      }
-      if (lastUri == token) {
-        _initialUriHandled = true;
-        await _checkDeferred();
-        return;
-      }
-
-      await SoftLinkStorage.setLastUri(token);
       _initialUriHandled = true;
       await _handleUri(initialUri);
       return;
@@ -94,6 +75,7 @@ class SoftLinkDeepLinkHandler {
     try {
       final deepLink = await _client.resolveToken(token, utmSource: utmSource);
       if (deepLink != null) {
+        await SoftLinkLinkToken.save(deepLink.token);
         onDeepLink?.call(deepLink);
       } else {
         onDeepLink?.call(null);
@@ -111,26 +93,24 @@ class SoftLinkDeepLinkHandler {
 
     // Get Play Install Referrer on Android
     final referrer = await SoftLinkNativeBridge.getInstallReferrer();
-    final deviceId = idfa ?? await SoftLinkDeviceInfo.getDeviceId();
 
-    // Get GAID on Android — send with fingerprint BEFORE resolveDeferred
-    // so APP_INSTALL event includes MAID for better signal quality
-    String? maid;
-    try {
-      if (idfa == null) {
-        // Android — get GAID
+    // A zeroed IDFA (ATT denied) counts as "not provided"; the device ID then falls back to IDFV
+    final cleanIdfa = SoftLinkClient.cleanMaid(idfa);
+    final deviceId = cleanIdfa ?? await SoftLinkDeviceInfo.getDeviceId();
+
+    // iOS: IDFA. Android: GAID (already filtered for zeros)
+    String? maid = cleanIdfa;
+    if (maid == null) {
+      try {
         maid = await SoftLinkClient.getGAID();
-      } else {
-        // iOS — use IDFA
-        maid = idfa;
-      }
-    } catch (_) {}
+      } catch (_) {}
+    }
 
     if (deviceId.isNotEmpty) {
       await _client.updateFingerprintDeviceId(
         deviceId,
         referrer: referrer,
-        maid: maid, // ← send MAID with fingerprint
+        maid: maid,
       );
     }
 
@@ -138,6 +118,11 @@ class SoftLinkDeepLinkHandler {
       referrer: referrer,
       deviceId: deviceId,
     );
-    if (deepLink != null) onDeepLink?.call(deepLink);
+    if (deepLink != null) {
+      await SoftLinkLinkToken.save(deepLink.token);
+      onDeepLink?.call(deepLink);
+    } else {
+      onDeepLink?.call(null);
+    }
   }
 }
