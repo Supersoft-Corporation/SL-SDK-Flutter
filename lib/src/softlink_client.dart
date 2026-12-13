@@ -314,6 +314,7 @@ class SoftLinkClient {
     int? sequence,
     String? lastEventKey,
     Map<String, dynamic>? metadata,
+    SoftlinkEventsMode? mode,
   }) async {
     try {
       final response = await http
@@ -327,6 +328,8 @@ class SoftLinkClient {
               if (sequence != null) 'sequence': sequence,
               if (lastEventKey != null) 'last_event_key': lastEventKey,
               if (metadata != null) 'metadata': metadata,
+              if (mode != null)
+                'mode': mode == SoftlinkEventsMode.test ? 'test' : 'live',
               'platform': Platform.isIOS ? 'ios' : 'android',
             }),
           )

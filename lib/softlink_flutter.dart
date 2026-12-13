@@ -212,6 +212,11 @@ class SoftLink {
   /// - [sequence]: Optional sequence number defined by the developer
   /// - [lastEventKey]: Optional previous event key fired before this one
   /// - [metadata]: Optional event metadata matching the schema defined in portal
+  /// - [mode]: Optional. Pass `SoftlinkEventsMode.test` to record this one
+  ///   trigger as a QA/test action instead of real activity — it won't count
+  ///   toward your trigger quota or live analytics, and is auto-deleted after
+  ///   3 days. Omit it (or pass `SoftlinkEventsMode.live`) for real activity,
+  ///   which is unchanged from before this existed.
   ///
   /// Every event also carries a `trigger_type`: `inorganic` when you passed a
   /// token, `indirect-inorganic` when the SDK added the stored token, and
@@ -233,6 +238,7 @@ class SoftLink {
     int? sequence,
     String? lastEventKey,
     Map<String, dynamic>? metadata,
+    SoftlinkEventsMode? mode,
   }) async {
     assert(
       _instance != null,
@@ -258,6 +264,7 @@ class SoftLink {
       sequence: sequence,
       lastEventKey: lastEventKey,
       metadata: metadata,
+      mode: mode,
     );
   }
 

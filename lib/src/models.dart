@@ -65,6 +65,14 @@ class SoftLinkEventName {
   static const String custom = 'Custom';
 }
 
+/// Marks an event trigger as a real user action (`live`, the default) or a
+/// QA/test action (`test`). Test-mode triggers are excluded from the
+/// portal's live analytics, don't count against the company's trigger
+/// quota, and are auto-deleted after 3 days (capped at the last 100 per
+/// event). Omit this parameter entirely and the trigger is recorded as
+/// `live`, exactly as before this existed.
+enum SoftlinkEventsMode { test, live }
+
 class SoftLinkConversionMetadata {
   final String? value; // monetary value e.g. "150"
   final String? currency; // ISO 4217 e.g. "SAR", "USD"
@@ -87,13 +95,13 @@ class SoftLinkConversionMetadata {
   });
 
   Map<String, dynamic> toMap() => {
-        if (value != null) 'value': value,
-        if (currency != null) 'currency': currency,
-        if (contentId != null) 'content_id': contentId,
-        if (contentName != null) 'content_name': contentName,
-        if (contentType != null) 'content_type': contentType,
-        if (quantity != null) 'quantity': quantity,
-        if (orderId != null) 'order_id': orderId,
-        if (extra != null) ...extra!,
-      };
+    if (value != null) 'value': value,
+    if (currency != null) 'currency': currency,
+    if (contentId != null) 'content_id': contentId,
+    if (contentName != null) 'content_name': contentName,
+    if (contentType != null) 'content_type': contentType,
+    if (quantity != null) 'quantity': quantity,
+    if (orderId != null) 'order_id': orderId,
+    if (extra != null) ...extra!,
+  };
 }
