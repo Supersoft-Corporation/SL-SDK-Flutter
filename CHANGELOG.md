@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- `triggerEvent` now accepts an optional `mode` parameter (`SoftlinkEventsMode.test` or `SoftlinkEventsMode.live`). Pass `SoftlinkEventsMode.test` to record a trigger as a QA/test action — excluded from live analytics and quota, capped at the last 100 most recent per event, and auto-deleted after 3 days. Omitting it is unchanged from previous versions (recorded as live).
+
 ## 0.1.0
 * Added Swift Package Manager support for iOS (CocoaPods is still supported)
 * Added an iOS privacy manifest (`PrivacyInfo.xcprivacy`)
